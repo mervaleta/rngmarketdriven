@@ -91,4 +91,5 @@ jobs:
             echo "::notice::Images versioned in main; verify existing Hostinger Git deployment."
           fi
       - name: Verify public catalog and all image responses
+        if: ${{ hashFiles('cross/.htaccess') == '' }}
         run: python3 cross/scripts/publish-encyclopedia.py verify

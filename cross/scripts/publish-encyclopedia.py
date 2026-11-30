@@ -5,6 +5,7 @@ ROOT=pathlib.Path("cross")
 OUT=pathlib.Path("studio-release/cross")
 RECOVERY=pathlib.Path("studio-image-recovery")
 FILES=[
+ ".htaccess",
  "includes/.htaccess","includes/encyclopedia-catalog.php","includes/encyclopedia-referrals.php",
  "includes/glossary-images.php","includes/glossary-referrals.json","includes/glossary.json",
  "includes/glossary-images.json","includes/glossary-history.json","includes/encyclopedia-history.php","includes/header.php","includes/encyclopedia.php",
@@ -145,6 +146,7 @@ def deploy():
         files=[p for p in OUT.rglob("*") if p.is_file()]
         def order(p):
             rel=p.relative_to(OUT).as_posix()
+            if rel==".htaccess":return -1
             if rel.startswith("assets/"):return 0
             if rel in ("includes/encyclopedia-catalog.php","includes/glossary-images.php","includes/encyclopedia-referrals.php","includes/encyclopedia-history.php","includes/.htaccess"):return 1
             if rel.endswith(".json"):return 2

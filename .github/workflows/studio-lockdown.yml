@@ -1,0 +1,46 @@
+name: Close public Studio access
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'cross/.htaccess'
+      - '.github/workflows/studio-lockdown.yml'
+permissions:
+  contents: read
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lock over FTPS if configured
+        env:
+          STUDIO_FTP_HOST: ${{ secrets.STUDIO_FTP_HOST || secrets.HOSTINGER_FTP_HOST || secrets.FTP_HOST }}
+          STUDIO_FTP_USER: ${{ secrets.STUDIO_FTP_USER || secrets.HOSTINGER_FTP_USER || secrets.FTP_USER }}
+          STUDIO_FTP_PASSWORD: ${{ secrets.STUDIO_FTP_PASSWORD || secrets.HOSTINGER_FTP_PASSWORD || secrets.FTP_PASSWORD }}
+          STUDIO_FTP_ROOT: ${{ secrets.STUDIO_FTP_ROOT }}
+          STUDIO_FTP_PORT: ${{ secrets.STUDIO_FTP_PORT }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl, ftplib, pathlib
+          host,user,password=[os.environ.get("STUDIO_FTP_"+k,"") for k in ("HOST","USER","PASSWORD")]
+          if not all((host,user,password)):
+              print("FTPS not configured; checking Hostinger Git deployment.")
+              raise SystemExit(0)
+          root=os.environ.get("STUDIO_FTP_ROOT") or "public_html/cross"
+          if not root.rstrip("/").endswith("/cross"):raise SystemExit("Wrong root")
+          with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=25) as ftp:
+              ftp.connect(host,int(os.environ.get("STUDIO_FTP_PORT") or "21"))
+              ftp.login(user,password)
+              ftp.prot_p()
+              ftp.cwd(root)
+              ftp.voidcmd("TYPE I")
+              for p in ("index.php","includes/.htaccess","private/.htaccess"):
+                  if not ftp.size(p):raise SystemExit("Studio root not confirmed")
+              with open("cross/.htaccess","rb") as f:ftp.storbinary("STOR .studio-lock-upload",f)
+              ftp.rename(".studio-lock-upload",".htaccess")
+              print("Studio root lock installed.")
+          PY
+      - name: Verify public denial
+        run: python3 cross/scripts/verify-studio-closed.py
