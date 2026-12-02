@@ -28,11 +28,11 @@
    zone.addEventListener('click',()=>colorZone(zone));
    zone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();colorZone(zone)}});
   }
-  canvas.replaceChildren(svg);gallery.hidden=true;editor.hidden=false;updateUndo();
+  canvas.replaceChildren(svg);gallery.hidden=true;editor.hidden=false;document.body.classList.add('pj-editing');updateUndo();
   $('pj-editor-title').focus({preventScroll:true});editor.scrollIntoView({block:'start'});
  }
  cards.forEach(card=>card.addEventListener('click',()=>open(card)));
- $('pj-back').addEventListener('click',()=>{editor.hidden=true;gallery.hidden=false;canvas.replaceChildren();svg=null;history=[];if(active){active.focus({preventScroll:true});gallery.scrollIntoView({block:'start'})}});
+ $('pj-back').addEventListener('click',()=>{editor.hidden=true;gallery.hidden=false;document.body.classList.remove('pj-editing');canvas.replaceChildren();svg=null;history=[];if(active){active.focus({preventScroll:true});gallery.scrollIntoView({block:'start'})}});
  function randomPaint(){
   if(!svg)return;
   const targets=zones(),colors=palette.map(b=>b.dataset.color);
