@@ -35,7 +35,7 @@
  $('pj-back').addEventListener('click',()=>{editor.hidden=true;gallery.hidden=false;canvas.replaceChildren();svg=null;history=[];if(active){active.focus({preventScroll:true});gallery.scrollIntoView({block:'start'})}});
  function randomPaint(){
   if(!svg)return;
-  const targets=zones(),colors=palette.map(b=>b.dataset.color).filter(c=>c.toUpperCase()!=='#FFFFFF');
+  const targets=zones(),colors=palette.map(b=>b.dataset.color);
   if(!targets.length||!colors.length)return;
   const previous=targets.map(zone=>({zone,previous:zone.getAttribute('fill')}));
   function shuffle(values){
