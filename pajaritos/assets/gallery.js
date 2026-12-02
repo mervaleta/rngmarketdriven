@@ -33,6 +33,28 @@
  }
  cards.forEach(card=>card.addEventListener('click',()=>open(card)));
  $('pj-back').addEventListener('click',()=>{editor.hidden=true;gallery.hidden=false;canvas.replaceChildren();svg=null;history=[];if(active){active.focus({preventScroll:true});gallery.scrollIntoView({block:'start'})}});
+ function randomPaint(){
+  if(!svg)return;
+  const targets=zones(),colors=palette.map(b=>b.dataset.color).filter(c=>c.toUpperCase()!=='#FFFFFF');
+  if(!targets.length||!colors.length)return;
+  const previous=targets.map(zone=>({zone,previous:zone.getAttribute('fill')}));
+  function shuffle(values){
+   for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]]}
+   return values;
+  }
+  const next=shuffle([...colors]).slice(0,targets.length);
+  while(next.length<targets.length)next.push(colors[Math.floor(Math.random()*colors.length)]);
+  shuffle(next);
+  if(next.every((color,i)=>color.toUpperCase()===previous[i].previous.toUpperCase())&&colors.length>1){
+   const other=next.findIndex(color=>color!==next[0]);
+   if(other>0)[next[0],next[other]]=[next[other],next[0]];
+   else next[0]=colors.find(color=>color!==next[0]);
+  }
+  history.push(previous);
+  targets.forEach((zone,i)=>zone.setAttribute('fill',next[i]));
+  updateUndo();announce('¡Pajarito pintado al azar!');
+ }
+ $('pj-random').addEventListener('click',randomPaint);
  $('pj-undo').addEventListener('click',()=>{const action=history.pop();if(action)for(const {zone,previous} of action)zone.setAttribute('fill',previous);updateUndo();announce('Último cambio deshecho.')});
  $('pj-reset').addEventListener('click',()=>{if(!svg)return;const change=zones().filter(z=>z.getAttribute('fill').toUpperCase()!=='#FFFFFF').map(zone=>({zone,previous:zone.getAttribute('fill')}));if(change.length)history.push(change);zones().forEach(z=>z.setAttribute('fill','#FFFFFF'));updateUndo();announce('El pajarito vuelve a estar en blanco.')});
  $('pj-download').addEventListener('click',async()=>{
