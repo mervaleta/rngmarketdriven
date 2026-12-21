@@ -43,11 +43,12 @@
   }
   function placeBird(im){
     const w=canvas.width,h=canvas.height,ratio=im.naturalWidth/im.naturalHeight;
-    // Aim for 80% of the photo width; tall artwork must fit without cropping.
-    const bw=Math.min(w*rand(.76,.84),h*.92*ratio),bh=bw/ratio;
+    // Keep the top 5% and bottom 20% of the photo clear of the artwork.
+    const top=h*.05,bottom=h*.80;
+    const bw=Math.min(w*rand(.76,.84),(bottom-top)*ratio),bh=bw/ratio;
     const centerX=w*rand(.32,.68),feetY=h*rand(.31,.43);
     const x=Math.max(w*.02,Math.min(w*.98-bw,centerX-bw/2));
-    const minY=h*rand(.02,.06),y=Math.max(minY,Math.min(h*.98-bh,feetY-bh));
+    const y=Math.max(top,Math.min(bottom-bh,feetY-bh));
     ctx.drawImage(im,x,y,bw,bh);
   }
   function makeBlob(){return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('No se pudo preparar la foto')),'image/jpeg',.93));}
