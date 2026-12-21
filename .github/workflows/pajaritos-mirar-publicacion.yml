@@ -50,7 +50,7 @@ jobs:
                       ftp.mkd("mirar")
                       ftp.cwd("mirar")
                   root = ftp.pwd()
-                  files = [".htaccess", "style.css", "orientation.js", "mirar.js"] + [f"assets/pajarito-{i}.png" for i in range(1, 7)] + ["index.html"]
+                  files = [".htaccess", "style.css", "orientation.js", "mirar-esfera.js"] + [f"assets/pajarito-{i}-mini.png" for i in range(1, 7)] + ["index.html"]
                   for rel in files:
                       ftp.cwd(root)
                       parts = rel.split("/")
@@ -70,15 +70,15 @@ jobs:
       - name: Verificar página y seis imágenes HTTPS
         run: |
           python3 - <<'PY'
-          import time, urllib.request, pathlib
+          import time, urllib.request, pathlib, os
           url = "https://rngmarketdriven.com/pajaritos/mirar/"
           for attempt in range(12):
               try:
-                  with urllib.request.urlopen(url + "?ver=" + str(attempt), timeout=12) as response:
+                  with urllib.request.urlopen(url + "?version=" + os.environ["GITHUB_RUN_ID"] + "-" + str(attempt), timeout=12) as response:
                       page = response.read().decode()
-                  assert "Creo que no estamos solos" in page and 'id="mirar"' in page and page.count('class="pajarito"') == 6
-                  for name in ["style.css", "mirar.js"] + [f"assets/pajarito-{i}.png" for i in range(1, 7)]:
-                      with urllib.request.urlopen(url + name + "?ver=2", timeout=12) as response:
+                  assert "Creo que no estamos solos" in page and 'id="mirar"' in page and page.count('class="pajarito"') == 6 and 'mirar-esfera.js' in page
+                  for name in ["style.css", "mirar-esfera.js"] + [f"assets/pajarito-{i}-mini.png" for i in range(1, 7)]:
+                      with urllib.request.urlopen(url + name + "?version=" + os.environ["GITHUB_RUN_ID"] + "-" + str(attempt), timeout=12) as response:
                           assert response.read() == (pathlib.Path("pajaritos/mirar") / name).read_bytes(), name
                   print("Página y recursos publicados:", url)
                   break
