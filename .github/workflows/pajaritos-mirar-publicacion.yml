@@ -1,0 +1,89 @@
+name: Publicar prueba Pajaritos en Hostinger
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pajaritos/mirar/**'
+      - '.github/workflows/pajaritos-mirar-publicacion.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pajaritos-mirar-publicacion
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar solo la subcarpeta mirar por FTPS
+        env:
+          FTP_HOST: ${{ secrets.STUDIO_FTP_HOST || secrets.HOSTINGER_FTP_HOST || secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.STUDIO_FTP_USER || secrets.HOSTINGER_FTP_USER || secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.STUDIO_FTP_PASSWORD || secrets.HOSTINGER_FTP_PASSWORD || secrets.FTP_PASSWORD }}
+          STUDIO_FTP_ROOT: ${{ secrets.STUDIO_FTP_ROOT }}
+          STUDIO_FTP_PORT: ${{ secrets.STUDIO_FTP_PORT }}
+        run: |
+          python3 - <<'PY'
+          import ftplib, os, pathlib, ssl
+          host, user, password = [os.environ.get(k, "") for k in ("FTP_HOST", "FTP_USER", "FTP_PASSWORD")]
+          if not all([host, user, password]):
+              print("::notice::No hay credenciales FTPS configuradas; se verificará el despliegue Git existente.")
+          else:
+              source = pathlib.Path("pajaritos/mirar")
+              setting = os.environ.get("STUDIO_FTP_ROOT", "").rstrip("/")
+              if setting and not setting.endswith("/cross"):
+                  raise SystemExit("La raíz de publicación existente no es la esperada.")
+              parent = setting[:-len("/cross")] if setting else "public_html"
+              with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
+                  ftp.connect(host, int(os.environ.get("STUDIO_FTP_PORT") or "21"))
+                  ftp.login(user, password)
+                  ftp.prot_p()
+                  ftp.cwd(parent + "/pajaritos")
+                  ftp.voidcmd("TYPE I")
+                  if not ftp.size("index.html"):
+                      raise SystemExit("No se encontró la galería existente; se cancela la publicación.")
+                  try:
+                      ftp.cwd("mirar")
+                  except ftplib.error_perm:
+                      ftp.mkd("mirar")
+                      ftp.cwd("mirar")
+                  root = ftp.pwd()
+                  files = [".htaccess", "style.css", "orientation.js", "mirar.js", "assets/pajarito-1.png", "assets/pajarito-2.png", "index.html"]
+                  for rel in files:
+                      ftp.cwd(root)
+                      parts = rel.split("/")
+                      for part in parts[:-1]:
+                          try:
+                              ftp.cwd(part)
+                          except ftplib.error_perm:
+                              ftp.mkd(part)
+                              ftp.cwd(part)
+                      name = parts[-1]
+                      temporary = "." + name + ".pajaritos-" + os.environ["GITHUB_RUN_ID"]
+                      with (source / rel).open("rb") as handle:
+                          ftp.storbinary("STOR " + temporary, handle)
+                      ftp.rename(temporary, name)
+                      print("Publicado:", rel, flush=True)
+          PY
+      - name: Verificar página y dos imágenes HTTPS
+        run: |
+          python3 - <<'PY'
+          import time, urllib.request
+          url = "https://rngmarketdriven.com/pajaritos/mirar/"
+          for attempt in range(12):
+              try:
+                  with urllib.request.urlopen(url + "?ver=" + str(attempt), timeout=12) as response:
+                      page = response.read().decode()
+                  assert "Creo que no estamos solos" in page and 'id="mirar"' in page
+                  for name in ["assets/pajarito-1.png", "assets/pajarito-2.png"]:
+                      with urllib.request.urlopen(url + name, timeout=12) as response:
+                          assert response.read(8) == b'\x89PNG\r\n\x1a\n'
+                  print("Página y recursos publicados:", url)
+                  break
+              except Exception as exc:
+                  if attempt == 11:
+                      raise RuntimeError("La página aún no está publicada en el dominio.") from exc
+                  time.sleep(10)
+          PY
