@@ -42,7 +42,7 @@
     const {im,i}=pool[Math.floor(Math.random()*pool.length)];lastBird=i;return im;
   }
   function placeBird(im){
-    const w=canvas.width,h=canvas.height,extent=Math.min(w,h)*rand(.23,.36),ratio=im.naturalWidth/im.naturalHeight;
+    const w=canvas.width,h=canvas.height,extent=Math.min(w,h)*rand(.345,.54),ratio=im.naturalWidth/im.naturalHeight;
     const bw=ratio>=1?extent:extent*ratio,bh=ratio>=1?extent/ratio:extent;
     const centerX=w*rand(.29,.71),feetY=h*rand(.31,.43);
     const x=Math.max(0,Math.min(w-bw,centerX-bw/2)),y=Math.max(0,Math.min(h-bh,feetY-bh));
