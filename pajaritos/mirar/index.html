@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f9f8f3">
   <meta name="robots" content="noindex, nofollow">
   <title>Cámara de detección de pajaritos</title>
-  <link rel="stylesheet" href="style-deteccion.css">
-  <script defer src="detectar-pajaritos.js"></script>
+  <link rel="stylesheet" href="style-selfie.css">
+  <script defer src="detectar-selfie.js"></script>
 </head>
 <body>
   <main id="inicio">
@@ -23,7 +23,8 @@
     <canvas id="foto" hidden aria-label="Foto capturada"></canvas>
     <header class="barra">
       <button id="salir" class="cerrar" type="button" aria-label="Volver al inicio">×</button>
-      <span id="titulo-visor">Cámara de detección</span>
+      <span id="titulo-visor" role="status">SELFIE</span>
+      <button id="cambiar" type="button" class="cambiar" disabled>Cámara trasera</button>
     </header>
     <div id="marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div id="escaneo" hidden role="status"><span>Detectando pajaritos…</span><div class="progreso"></div></div>
