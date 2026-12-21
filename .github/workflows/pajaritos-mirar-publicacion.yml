@@ -50,7 +50,7 @@ jobs:
                       ftp.mkd("mirar")
                       ftp.cwd("mirar")
                   root = ftp.pwd()
-                  files = [".htaccess", "style.css", "orientation.js", "mirar.js", "assets/pajarito-1.png", "assets/pajarito-2.png", "index.html"]
+                  files = [".htaccess", "style.css", "orientation.js", "mirar.js"] + [f"assets/pajarito-{i}.png" for i in range(1, 7)] + ["index.html"]
                   for rel in files:
                       ftp.cwd(root)
                       parts = rel.split("/")
@@ -67,19 +67,19 @@ jobs:
                       ftp.rename(temporary, name)
                       print("Publicado:", rel, flush=True)
           PY
-      - name: Verificar página y dos imágenes HTTPS
+      - name: Verificar página y seis imágenes HTTPS
         run: |
           python3 - <<'PY'
-          import time, urllib.request
+          import time, urllib.request, pathlib
           url = "https://rngmarketdriven.com/pajaritos/mirar/"
           for attempt in range(12):
               try:
                   with urllib.request.urlopen(url + "?ver=" + str(attempt), timeout=12) as response:
                       page = response.read().decode()
-                  assert "Creo que no estamos solos" in page and 'id="mirar"' in page
-                  for name in ["assets/pajarito-1.png", "assets/pajarito-2.png"]:
-                      with urllib.request.urlopen(url + name, timeout=12) as response:
-                          assert response.read(8) == b'\x89PNG\r\n\x1a\n'
+                  assert "Creo que no estamos solos" in page and 'id="mirar"' in page and page.count('class="pajarito"') == 6
+                  for name in ["style.css", "mirar.js"] + [f"assets/pajarito-{i}.png" for i in range(1, 7)]:
+                      with urllib.request.urlopen(url + name + "?ver=2", timeout=12) as response:
+                          assert response.read() == (pathlib.Path("pajaritos/mirar") / name).read_bytes(), name
                   print("Página y recursos publicados:", url)
                   break
               except Exception as exc:

@@ -10,6 +10,7 @@
   let dragYaw=0,dragPitch=0,drag=null;
   let w=0,h=0,focal=1,geometryKey="";
   const rand=(min,max)=>min+Math.random()*(max-min);
+  const fadeDuration=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?0:180;
   const screenAngle=()=>Number(screen.orientation?.angle??window.orientation??0)||0;
   function status(text){message.textContent=text;message.hidden=!text}
   function onOrientation(e){
@@ -43,19 +44,33 @@
   }
   function placeBirds(){
     const initial=M.heading(pose);
-    // For this two-bird test, ensure one is discoverable near the initial heading.
-    // Both azimuths and elevations vary per session, then remain fixed.
-    const first=initial+M.rad(rand(-11,11));
-    const second=first+M.rad(rand(120,240));
-    birds=[first,second].map((yaw,i)=>{
-      const elev=M.rad(rand(7,12));
+    const count=sprites.length;
+    const sector=360/count;
+    // Shuffle the original drawings, then scatter across the whole 360°.
+    // Keep one within easy reach of the starting view, without choosing fixed angles.
+    const shuffled=[...sprites];
+    for(let i=shuffled.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+    }
+    const offset=rand(-10,10);
+    birds=shuffled.map((el,i)=>{
+      const yaw=initial+M.rad(offset+i*sector+(i?rand(-9,9):0));
+      const elev=M.rad(rand(8,17));
       return {
         yaw,elev,dir:M.direction(yaw,elev),
         top:M.direction(yaw,elev+M.rad(2)),
-        size:M.rad(i===0?rand(15,19):rand(9,13)),
-        el:sprites[i]
+        size:M.rad(rand(12,20)),
+        visibleSince:null,el
       };
     });
+  }
+  function hideBird(bird){
+    if(bird.visibleSince!==null){
+      bird.el.style.opacity="0";
+      bird.el.style.visibility="hidden";
+      bird.visibleSince=null;
+    }
   }
   function geometry(){
     w=viewer.clientWidth;h=viewer.clientHeight;
@@ -80,18 +95,28 @@
     geometry();
     for(const bird of birds){
       const p=M.project(pose,bird.dir,focal,w,h);
-      if(!p){bird.el.style.visibility="hidden";continue}
+      if(!p){hideBird(bird);continue}
+      const el=bird.el;
+      if(!el.naturalWidth||!el.naturalHeight){hideBird(bird);continue}
       const top=M.project(pose,bird.top,focal,w,h);
       const roll=top?Math.atan2(top.x-p.x,p.y-top.y):0;
-      const width=Math.min(focal*2*Math.tan(bird.size/2)/p.depth,Math.max(w,h)*.8);
-      if(p.x < -width || p.x>w+width || p.y< -width*1.5 || p.y>h+width*1.5){
-        bird.el.style.visibility="hidden";continue;
-      }
-      bird.el.style.left=p.x+"px";
-      bird.el.style.top=p.y+"px";
-      bird.el.style.width=width+"px";
-      bird.el.style.transform="translate(-50%,-50%) rotate("+roll+"rad)";
-      bird.el.style.visibility="visible";
+      // Size by the longest dimension, preserving the original aspect ratio.
+      const extent=Math.min(focal*2*Math.tan(bird.size/2)/p.depth,Math.min(w,h)*.65);
+      const ratio=el.naturalWidth/el.naturalHeight;
+      const width=extent*Math.min(1,ratio),height=width/ratio;
+      const c=Math.abs(Math.cos(roll)),sn=Math.abs(Math.sin(roll));
+      const halfX=(width*c+height*sn)/2,halfY=(width*sn+height*c)/2;
+      if(p.x+halfX<0||p.x-halfX>w||p.y+halfY<0||p.y-halfY>h){hideBird(bird);continue}
+      if(bird.visibleSince===null)bird.visibleSince=time;
+      const progress=fadeDuration?M.clamp((time-bird.visibleSince)/fadeDuration,0,1):1;
+      // A quick eased fade when entering the view, then stay completely still.
+      const opacity=1-(1-progress)*(1-progress);
+      el.style.left=p.x+"px";
+      el.style.top=p.y+"px";
+      el.style.width=width+"px";
+      el.style.transform="translate(-50%,-50%) rotate("+roll+"rad)";
+      el.style.opacity=String(opacity);
+      el.style.visibility="visible";
     }
     frame=requestAnimationFrame(draw);
   }
@@ -148,7 +173,8 @@
     window.removeEventListener("deviceorientation",onOrientation,true);
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
     video.srcObject=null;
-    sprites.forEach(el=>el.style.visibility="hidden");
+    sprites.forEach(el=>{el.style.visibility="hidden";el.style.opacity="0"});
+    birds=[];
     viewer.hidden=true;start.hidden=false;
     document.documentElement.style.background="";
     button.disabled=false;status(text);
