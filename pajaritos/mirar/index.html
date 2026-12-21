@@ -5,30 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f9f8f3">
   <meta name="robots" content="noindex, nofollow">
-  <title>Creo que no estamos solos</title>
-  <link rel="stylesheet" href="style-tracking.css">
-  <script defer src="orientation-track.js"></script>
-  <script defer src="mirar-tracking.js"></script>
+  <title>Cámara de detección de pajaritos</title>
+  <link rel="stylesheet" href="style-deteccion.css">
+  <script defer src="detectar-pajaritos.js"></script>
 </head>
 <body>
   <main id="inicio">
     <div class="entrada">
       <h1>Creo que no estamos solos</h1>
-      <button id="mirar" type="button">Mirar</button>
-      <p id="mensaje" role="status" hidden></p>
+      <button id="activar" class="principal" type="button">Activar cámara de detección de pajaritos</button>
+      <a class="habitacion" href="habitacion.html">Modo habitación · con giroscopio</a>
+      <p id="error" role="status" hidden></p>
     </div>
   </main>
-  <main id="visor" hidden aria-label="Vista de cámara">
+  <main id="visor" hidden aria-label="Cámara de detección">
     <video id="camara" autoplay muted playsinline webkit-playsinline disablepictureinpicture aria-label="Cámara en vivo"></video>
-    <div id="escena" aria-hidden="true">
-      <img class="pajarito" src="assets/pajarito-1-mini.png" alt="" draggable="false" decoding="async">
-      <img class="pajarito" src="assets/pajarito-2-mini.png" alt="" draggable="false" decoding="async">
-      <img class="pajarito" src="assets/pajarito-3-mini.png" alt="" draggable="false" decoding="async">
-      <img class="pajarito" src="assets/pajarito-4-mini.png" alt="" draggable="false" decoding="async">
-      <img class="pajarito" src="assets/pajarito-5-mini.png" alt="" draggable="false" decoding="async">
-      <img class="pajarito" src="assets/pajarito-6-mini.png" alt="" draggable="false" decoding="async">
+    <canvas id="foto" hidden aria-label="Foto capturada"></canvas>
+    <header class="barra">
+      <button id="salir" class="cerrar" type="button" aria-label="Volver al inicio">×</button>
+      <span id="titulo-visor">Cámara de detección</span>
+    </header>
+    <div id="marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div id="escaneo" hidden role="status"><span>Detectando pajaritos…</span><div class="progreso"></div></div>
+    <div id="controles">
+      <button id="capturar" type="button" disabled><span class="obturador" aria-hidden="true"></span>Capturar</button>
     </div>
-    <p id="arrastrar" role="status" hidden>Mové un poquito el celular.</p>
+    <div id="resultado" hidden>
+      <p id="estado" role="status">¡Encontramos uno!</p>
+      <div class="acciones">
+        <a id="descargar" class="accion primary" download="pajarito.jpg">Descargar</a>
+        <button id="compartir" class="accion" type="button" hidden>Compartir</button>
+        <button id="otra" class="accion" type="button">Otra foto</button>
+      </div>
+    </div>
   </main>
 </body>
 </html>

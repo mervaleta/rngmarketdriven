@@ -1,0 +1,66 @@
+(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const home=$('inicio'),viewer=$('visor'),video=$('camara'),canvas=$('foto'),ctx=canvas.getContext('2d'),activate=$('activar'),capture=$('capturar'),controls=$('controles'),scan=$('escaneo'),result=$('resultado'),download=$('descargar'),share=$('compartir');
+  const images=Array.from({length:6},(_,i)=>{const image=new Image();image.src=`assets/pajarito-${i+1}-mini.png`;return image;});
+  const rand=(a,b)=>a+(b-a)*Math.random();
+  let stream=null,sequence=0,state='home',lastBird=-1,url=null,file=null;
+  function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;}
+  function clearPhoto(){if(url)URL.revokeObjectURL(url);url=null;file=null;download.removeAttribute('href');canvas.width=1;canvas.height=1;}
+  function goHome(message=''){
+    sequence++;state='home';stop();clearPhoto();viewer.hidden=true;home.hidden=false;activate.disabled=false;activate.textContent='Activar cámara de detección de pajaritos';$('error').textContent=message;$('error').hidden=!message;
+  }
+  async function start(){
+    if(state==='opening')return;
+    const ticket=++sequence;state='opening';stop();clearPhoto();activate.disabled=true;activate.textContent='Abriendo cámara…';$('error').hidden=true;capture.disabled=true;video.hidden=false;canvas.hidden=true;controls.hidden=false;scan.hidden=true;result.hidden=true;$('marco').hidden=false;$('titulo-visor').textContent='Cámara de detección';
+    try{
+      if(!navigator.mediaDevices?.getUserMedia)throw Error('La cámara no está disponible.');
+      const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+      if(ticket!==sequence){s.getTracks().forEach(t=>t.stop());return;}
+      stream=s;video.srcObject=s;viewer.hidden=false;home.hidden=true;
+      await video.play();if(ticket!==sequence)return;
+      if(!video.videoWidth){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Sin imagen')),5000);video.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve()},{once:true});});}
+      if(ticket!==sequence)return;
+      if(!video.videoWidth||!video.videoHeight)throw Error('Sin imagen');
+      state='live';capture.disabled=false;
+    }catch(error){if(ticket!==sequence)return;goHome(error.name==='NotAllowedError'?'Permití el acceso a la cámara e intentá de nuevo.':'No pudimos abrir la cámara. Intentá de nuevo.');}
+  }
+  // Crop the source by the same centered cover geometry as the live preview.
+  function snap(){
+    const sw=video.videoWidth,sh=video.videoHeight,rect=video.getBoundingClientRect(),aspect=rect.width/rect.height;
+    if(!(sw&&sh&&aspect>0))throw Error('Sin imagen');
+    const cw=Math.min(sw,sh*aspect),ch=cw/aspect;const factor=Math.min(1,1920/Math.max(cw,ch));
+    canvas.width=Math.max(1,Math.round(cw*factor));canvas.height=Math.max(1,Math.round(ch*factor));
+    ctx.drawImage(video,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,canvas.width,canvas.height);
+  }
+  async function pickBird(){
+    const available=images.map((im,i)=>({im,i}));
+    await Promise.allSettled(available.map(({im})=>im.decode()));
+    const loaded=available.filter(({im})=>im.naturalWidth&&im.naturalHeight);
+    const choices=loaded.filter(({i})=>i!==lastBird);const pool=choices.length?choices:loaded;
+    if(!pool.length)throw Error('No cargaron los pajaritos');
+    const {im,i}=pool[Math.floor(Math.random()*pool.length)];lastBird=i;return im;
+  }
+  function placeBird(im){
+    const w=canvas.width,h=canvas.height,extent=Math.min(w,h)*rand(.23,.36),ratio=im.naturalWidth/im.naturalHeight;
+    const bw=ratio>=1?extent:extent*ratio,bh=ratio>=1?extent/ratio:extent;
+    const centerX=w*rand(.29,.71),feetY=h*rand(.31,.43);
+    const x=Math.max(0,Math.min(w-bw,centerX-bw/2)),y=Math.max(0,Math.min(h-bh,feetY-bh));
+    ctx.drawImage(im,x,y,bw,bh);
+  }
+  function makeBlob(){return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('No se pudo preparar la foto')),'image/jpeg',.93));}
+  async function take(){
+    if(state!=='live')return;const ticket=++sequence;state='processing';capture.disabled=true;
+    try{
+      snap();canvas.hidden=false;video.hidden=true;controls.hidden=true;$('marco').hidden=true;scan.hidden=false;stop();$('titulo-visor').textContent='Revelando foto';
+      const [im]=await Promise.all([pickBird(),new Promise(r=>setTimeout(r,950))]);if(ticket!==sequence)return;
+      placeBird(im);const blob=await makeBlob();if(ticket!==sequence)return;
+      file=new File([blob],`pajarito-${Date.now()}.jpg`,{type:'image/jpeg'});url=URL.createObjectURL(file);download.href=url;download.download=file.name;
+      try{share.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}));}catch{share.hidden=true;}
+      $('estado').textContent='¡Encontramos uno!';scan.hidden=true;result.hidden=false;state='result';$('titulo-visor').textContent='Cámara de detección';
+    }catch{if(ticket===sequence)goHome('No pudimos revelar la foto. Intentá de nuevo.');}
+  }
+  activate.addEventListener('click',start);capture.addEventListener('click',take);$('salir').addEventListener('click',()=>goHome());$('otra').addEventListener('click',start);
+  share.addEventListener('click',async()=>{if(!file)return;try{await navigator.share({files:[file],title:'¡Encontramos un pajarito!'});}catch(e){if(e.name!=='AbortError')$('estado').textContent='Podés descargar la foto y compartirla desde tu galería.';}});
+  window.addEventListener('pagehide',()=>{goHome();});
+})();
