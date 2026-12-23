@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #edf1f4; color: #182b39; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1050px; margin: auto; padding: 24px; }
+header { padding: 12px 0 20px; }
+h1, h2, p { margin: 0 0 12px; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+.eyebrow { color: #386275; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
+section { background: white; border: 1px solid #ccd7df; border-radius: 12px; padding: 22px; margin-bottom: 22px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(155px,1fr)); gap: 14px; margin-bottom: 24px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; font-weight: 600; }
+input, select, textarea, button, .file { font: inherit; border: 1px solid #9aadb9; border-radius: 6px; padding: 8px 10px; background: white; color: inherit; }
+textarea { width: 100%; resize: vertical; font: 14px/1.5 ui-monospace, monospace; }
+button, .file { cursor: pointer; background: #13556d; color: white; border-color: #13556d; font-weight: 600; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.secondary, .file { background: #e9f2f6; color: #164d62; border-color: #b5cdd8; }
+.file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file:focus-within { outline: 2px solid #13556d; }
+.actions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 14px 0; }
+.note { font-size: .85rem; color: #526775; }
+#status { white-space: pre-wrap; }
+#preview { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(300px,100%),1fr)); gap: 14px; }
+.sheet { background: white; border: 1px solid #bccbd3; padding: 8px; box-shadow: 0 2px 8px #192f3914; }
+.sheet svg { display: block; width: 100%; height: auto; }
+#printout { display: none; }
+@media print {
+  body { background: white; margin: 0; }
+  main { display: none; }
+  #printout { display: block; }
+  .print-page { break-after: page; line-height: 0; }
+  .print-page:last-child { break-after: auto; }
+  .print-page svg { display: block; width: 100%; height: auto; }
+}

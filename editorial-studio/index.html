@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taller editorial | Market Driven</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="engine.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+<main>
+  <header><p class="eyebrow">Market Driven · Producción editorial</p><h1>Taller de pasatiempos</h1><p>Diseñá, revisá y exportá juegos para impresión.</p></header>
+  <section>
+    <h2>Configuración</h2>
+    <div class="fields">
+      <label>Juego<select id="kind"><option value="cross">Crucigrama de cruce libre</option><option value="search">Sopa de letras</option></select></label>
+      <label>Título<input id="title" value="Mercados financieros" maxlength="90"></label>
+      <label>Tamaño de grilla<select id="size"><option>15</option><option>19</option><option>11</option><option>21</option><option>25</option></select></label>
+      <label>Página<select id="page"><option value="210,297">A4</option><option value="148,210">A5</option><option value="170,240">Libro 17 × 24 cm</option><option value="152.4,228.6">Libro 6 × 9 pulgadas</option><option value="216,279">Carta</option></select></label>
+      <label>Margen (mm)<input id="margin" type="number" min="8" max="35" value="15"></label>
+      <label>Intentos de diseño<select id="tries"><option>40</option><option>100</option><option>10</option></select></label>
+    </div>
+    <h2>Banco de palabras y pistas</h2>
+    <p>Una entrada por línea, con palabra y definición separadas por una barra vertical. Podés pegar tu propio banco.</p>
+    <textarea id="words" rows="13" spellcheck="false">BONO | Título representativo de una deuda.
+BOLSA | Mercado donde se negocian valores.
+TASA | Relación entre una magnitud y una base de cálculo.
+CAPITAL | Recursos aportados a una actividad económica.
+ACCION | Parte alícuota del capital de una sociedad.
+DIVIDENDO | Distribución de utilidades a los accionistas.
+LIQUIDEZ | Facilidad para convertir un activo en dinero.
+DEUDA | Obligación de pago pendiente.
+INFLACION | Aumento generalizado del nivel de precios.
+ARBITRAJE | Operación que aprovecha diferencias de precios.
+PLAZO | Tiempo hasta el vencimiento de una obligación.
+BALANCE | Estado que presenta activos y pasivos.</textarea>
+    <div class="actions"><button id="generate">Generar diseño</button><label class="file">Importar CSV<input id="import" type="file" accept=".csv,.txt,.tsv"></label><button id="savebank" class="secondary">Guardar banco</button></div>
+    <p class="note">CSV simple con dos columnas, palabra y pista, separadas por punto y coma o tabulación. Las tildes se omiten en la grilla y se conserva la Ñ.</p>
+  </section>
+  <section>
+    <h2>Vista editorial</h2>
+    <p id="status" role="status" aria-live="polite">Generá un diseño para empezar.</p>
+    <div class="actions"><label>Versión<select id="version"><option value="blank">Lector</option><option value="solution">Solución</option></select></label><button id="pdf" disabled>Imprimir / guardar PDF</button><button id="svg" class="secondary" disabled>Descargar SVG</button><button id="png" class="secondary" disabled>PNG</button><select id="dpi" aria-label="Resolución PNG"><option value="600">600 ppp</option><option value="300">300 ppp</option></select></div>
+    <p class="note">El PDF incluye todas las páginas de la versión elegida. SVG y PNG descargan cada página por separado. Revisá las pistas y el tamaño final antes de imprimir.</p>
+    <div id="preview"></div>
+  </section>
+</main>
+<div id="printout"></div>
+</body>
+</html>
