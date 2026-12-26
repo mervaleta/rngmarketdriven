@@ -8,7 +8,7 @@ const container=document.getElementById('gantt-enhanced'), fallback=document.get
 if(container && fallback && typeof Gantt==='function'){
  try {
   container.hidden=false;
-  new Gantt('#gantt-enhanced',confirmedTasks,{view_mode:'Month',view_mode_select:true,language:'es',scroll_to:'start',readonly:true,show_expected_progress:false,popup:()=>false,bar_height:28,padding:22});
+  new Gantt('#gantt-enhanced',confirmedTasks,{view_mode:'Month',view_mode_select:true,language:'es',scroll_to:'2026-12-01',infinite_padding:false,readonly:true,show_expected_progress:false,popup:()=>false,bar_height:28,padding:22});
   if(container.querySelector('svg'))fallback.hidden=true;
   else container.hidden=true;
  } catch(e){container.hidden=true;fallback.hidden=false;}
