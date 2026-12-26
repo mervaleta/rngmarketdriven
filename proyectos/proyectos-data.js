@@ -369,7 +369,7 @@ const PROJECT_DATA=Object.freeze({
     "completed": [],
     "priority": null,
     "date": null,
-    "area": "Productos y espectáculos"
+    "area": "Productos comerciales"
   },
   "laminas-cuadros": {
     "id": "laminas-cuadros",
@@ -386,7 +386,7 @@ const PROJECT_DATA=Object.freeze({
     "completed": [],
     "priority": null,
     "date": null,
-    "area": "Productos y espectáculos"
+    "area": "Productos comerciales"
   },
   "licencias-dibujos": {
     "id": "licencias-dibujos",
@@ -403,7 +403,7 @@ const PROJECT_DATA=Object.freeze({
     "completed": [],
     "priority": null,
     "date": null,
-    "area": "Productos y espectáculos"
+    "area": "Productos comerciales"
   },
   "standup-show": {
     "id": "standup-show",
@@ -420,7 +420,7 @@ const PROJECT_DATA=Object.freeze({
     "completed": [],
     "priority": null,
     "date": null,
-    "area": "Productos y espectáculos"
+    "area": "Audiovisual y escenario"
   },
   "dibujos-libro-inmobiliario": {
     "id": "dibujos-libro-inmobiliario",
@@ -480,5 +480,21 @@ const PROJECT_DATA=Object.freeze({
     "priority": null,
     "date": null,
     "area": "Trabajo para terceros"
+  },
+  "programa-preguntas-respuestas-mercado": {
+    "id": "programa-preguntas-respuestas-mercado",
+    "name": "Programa de preguntas y respuestas sobre el mercado",
+    "status": "Por definir",
+    "description": "Formato de preguntas y respuestas sobre temática financiera, independiente de los juegos de la web.",
+    "links": [],
+    "tasks": [
+      "Definir el formato y la dinámica de preguntas y respuestas.",
+      "Elegir público, temas y duración.",
+      "Preparar un primer piloto."
+    ],
+    "completed": [],
+    "priority": null,
+    "date": null,
+    "area": "Audiovisual y escenario"
   }
 });
